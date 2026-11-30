@@ -32,4 +32,10 @@ Should you need more inputs/outputs (up to 96 more inputs/outputs or combination
 
 ![Wiring 3](./images/wiring_3.jpg)
 
-_For more information please visit [wiki](https://github.com/pilotak/eth-io/wiki)_
+## Front Panel / RS485 / DS18B20 edition
+This fork adds a DIN-rail version with a front LED panel, RS485 and a DS18B20 temperature input.
+See the **[documentation](docs/README.md)** and the example config [`esphome/eth-io-panel.yaml`](esphome/eth-io-panel.yaml).
+
+![Front panel](./images/panel/case_running_2.jpg)
+
+_The original board is documented in the upstream [wiki](https://github.com/pilotak/eth-io/wiki)._
