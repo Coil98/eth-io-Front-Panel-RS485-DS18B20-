@@ -1,0 +1,502 @@
+# ETH IO – Front Panel / RS485 / DS18B20 edition
+# Example ESPHome configuration. Pins are taken from the schematic, see docs/hardware.md.
+# Lines marked TODO still need to be confirmed on real hardware.
+
+substitutions:
+  name: eth-io
+  friendly_name: ETH IO
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+ethernet:
+  type: LAN8720
+  mdc_pin: GPIO23
+  mdio_pin: GPIO18
+  clk:
+    pin: GPIO0
+    mode: CLK_EXT_IN
+  phy_addr: 1
+  power_pin: GPIO12   # TODO: oscillator enable, set by SJ9 (GPIO12 or GPIO5)
+  # manual_ip:        # recommended: fixed IP, so Home Assistant always finds the device
+  #   static_ip: 192.168.88.40
+  #   gateway: 192.168.88.1
+  #   subnet: 255.255.255.0
+
+logger:
+  baud_rate: 0        # UART0 log off; UART2 is used for RS485
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+
+status_led:
+  pin: GPIO5
+
+i2c:
+  sda: GPIO33
+  scl: GPIO32
+  frequency: 100kHz
+
+mcp23017:
+  - id: out_hub1
+    address: 0x20     # TODO: check SJ1–SJ3
+  - id: in_hub1
+    address: 0x21     # TODO: check SJ4–SJ6
+  # Second board on the daisy chain (TEST unit has 32 IN / 32 OUT):
+  # - id: out_hub2
+  #   address: 0x22
+  # - id: in_hub2
+  #   address: 0x23
+
+# ---- DS18B20 on TEMP terminal ----
+one_wire:
+  - platform: gpio
+    pin: GPIO13
+
+# ---- RS485 on +A / -B ----
+uart:
+  id: rs485
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 9600     # set to match your device
+
+# modbus:
+#   uart_id: rs485
+# modbus_controller:
+#   - id: meter
+#     address: 1
+#     update_interval: 10s
+
+# ---- PWM outputs ----
+output:
+  - platform: ledc
+    id: pwm1_out
+    pin: GPIO2
+    frequency: 1000Hz
+  - platform: ledc
+    id: pwm2_out
+    pin: GPIO4
+    frequency: 1000Hz
+
+light:
+  - platform: monochromatic
+    name: PWM 1
+    output: pwm1_out
+  - platform: monochromatic
+    name: PWM 2
+    output: pwm2_out
+
+sensor:
+  - platform: dallas_temp
+    name: Temperature 1
+    update_interval: 30s
+    # address: 0x...  # needed when more than one sensor is on the bus
+
+  # S0 pulse inputs (1000 imp/kWh -> W). Adjust the multiplier for your meter.
+
+  - platform: pulse_counter
+    name: SO1 power
+    pin: GPIO14
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    internal_filter: 13us
+    count_mode:
+      rising_edge: DISABLE
+      falling_edge: INCREMENT
+    filters:
+      - multiply: 60   # pulses/min * 60 = W at 1000 imp/kWh
+    total:
+      name: SO1 energy
+      unit_of_measurement: kWh
+      device_class: energy
+      state_class: total_increasing
+      accuracy_decimals: 3
+      filters:
+        - multiply: 0.001
+
+  - platform: pulse_counter
+    name: SO2 power
+    pin: GPIO15
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    internal_filter: 13us
+    count_mode:
+      rising_edge: DISABLE
+      falling_edge: INCREMENT
+    filters:
+      - multiply: 60   # pulses/min * 60 = W at 1000 imp/kWh
+    total:
+      name: SO2 energy
+      unit_of_measurement: kWh
+      device_class: energy
+      state_class: total_increasing
+      accuracy_decimals: 3
+      filters:
+        - multiply: 0.001
+
+
+binary_sensor:
+  - platform: gpio
+    name: Input 1
+    pin:
+      mcp23xxx: in_hub1
+      number: 7
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 2
+    pin:
+      mcp23xxx: in_hub1
+      number: 6
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 3
+    pin:
+      mcp23xxx: in_hub1
+      number: 5
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 4
+    pin:
+      mcp23xxx: in_hub1
+      number: 4
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 5
+    pin:
+      mcp23xxx: in_hub1
+      number: 8
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 6
+    pin:
+      mcp23xxx: in_hub1
+      number: 9
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 7
+    pin:
+      mcp23xxx: in_hub1
+      number: 10
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 8
+    pin:
+      mcp23xxx: in_hub1
+      number: 11
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 9
+    pin:
+      mcp23xxx: in_hub1
+      number: 15
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 10
+    pin:
+      mcp23xxx: in_hub1
+      number: 14
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 11
+    pin:
+      mcp23xxx: in_hub1
+      number: 13
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 12
+    pin:
+      mcp23xxx: in_hub1
+      number: 12
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 13
+    pin:
+      mcp23xxx: in_hub1
+      number: 0
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 14
+    pin:
+      mcp23xxx: in_hub1
+      number: 1
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 15
+    pin:
+      mcp23xxx: in_hub1
+      number: 2
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    name: Input 16
+    pin:
+      mcp23xxx: in_hub1
+      number: 3
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 10ms
+
+switch:
+  - platform: gpio
+    name: Output 1
+    id: out1
+    pin:
+      mcp23xxx: out_hub1
+      number: 6
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 2
+    id: out2
+    pin:
+      mcp23xxx: out_hub1
+      number: 5
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 3
+    id: out3
+    pin:
+      mcp23xxx: out_hub1
+      number: 4
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 4
+    id: out4
+    pin:
+      mcp23xxx: out_hub1
+      number: 7
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 5
+    id: out5
+    pin:
+      mcp23xxx: out_hub1
+      number: 8
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 6
+    id: out6
+    pin:
+      mcp23xxx: out_hub1
+      number: 9
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 7
+    id: out7
+    pin:
+      mcp23xxx: out_hub1
+      number: 10
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 8
+    id: out8
+    pin:
+      mcp23xxx: out_hub1
+      number: 11
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 9
+    id: out9
+    pin:
+      mcp23xxx: out_hub1
+      number: 12
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 10
+    id: out10
+    pin:
+      mcp23xxx: out_hub1
+      number: 13
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 11
+    id: out11
+    pin:
+      mcp23xxx: out_hub1
+      number: 3
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 12
+    id: out12
+    pin:
+      mcp23xxx: out_hub1
+      number: 2
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 13
+    id: out13
+    pin:
+      mcp23xxx: out_hub1
+      number: 1
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 14
+    id: out14
+    pin:
+      mcp23xxx: out_hub1
+      number: 0
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 15
+    id: out15
+    pin:
+      mcp23xxx: out_hub1
+      number: 14
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: Output 16
+    id: out16
+    pin:
+      mcp23xxx: out_hub1
+      number: 15
+      mode:
+        output: true
+    restore_mode: RESTORE_DEFAULT_OFF
