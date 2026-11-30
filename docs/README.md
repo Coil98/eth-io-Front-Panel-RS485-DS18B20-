@@ -11,7 +11,7 @@ these pages cover what is different in this version.
 | Page | What's in it |
 |---|---|
 | [Hardware overview](hardware.md) | Main board, ESP32 pin map, terminals, solder jumpers |
-| [Front LED panel](front-panel.md) | ETHIOLED board, LED layout, FFC cables, faceplate |
+| [Front LED panel](front-panel.md) | ETHIOLED board, reverse-mount LEDs, FFC cables |
 | [RS485 & DS18B20](rs485-ds18b20.md) | Wiring and setup of the new interfaces |
 | [ESPHome](esphome.md) | Example configuration and notes |
 

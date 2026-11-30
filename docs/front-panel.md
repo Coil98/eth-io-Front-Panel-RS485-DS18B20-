@@ -2,7 +2,7 @@
 
 Source: `hw/ETH_IO(RS485-DS18B20-Panel)/ETHIOLED.sch`.
 
-The front panel is a separate PCB that sits behind a black PCB faceplate in the DIN-rail case.
+The front panel is a **single PCB**. The LEDs are **reverse-mount** parts soldered on the back, and they shine through holes in the board. The front side has the labels and acts as the faceplate of the DIN-rail case.
 It shows the state of every channel without opening the cabinet.
 
 ![Panel in use](../images/panel/case_running_1.jpg)
@@ -26,21 +26,21 @@ That's 39 LEDs (LED1–LED39) in total.
 - It connects to the main board with two **22-pin FFC cables** (connectors X1 and X2 on both boards).
 - The panel only reads signals. No firmware or ESPHome configuration is needed for it.
 
-![LED board](../images/panel/led_board_top.jpg)
-![LED board, angled](../images/panel/led_board_angle.jpg)
+![Back side with reverse-mount LEDs](../images/panel/panel_back.jpg)
+![Back side, angled](../images/panel/panel_back_angle.jpg)
 
-## Faceplate
+## Front side
 
-The faceplate is a bare PCB with labels and holes for the LEDs. It goes over the LED board.
+The front of the same PCB has the channel labels. Each LED shows through its own hole, so no separate faceplate or light guides are needed.
 
-![Faceplate](../images/panel/faceplate.jpg)
-![Assembly with faceplate](../images/panel/assembly_with_faceplate.jpg)
+![Front side of the panel](../images/panel/panel_front.jpg)
+![Panel mounted on the main board](../images/panel/assembly_with_panel.jpg)
 
 ## Assembly
 
 1. Fit both FFC cables to X1/X2 on the main board, contacts facing the board. **TODO:** confirm the orientation.
-2. Route the cables up and connect them to X1/X2 on the LED board.
-3. Fit the faceplate and close the case.
+2. Route the cables up and connect them to X1/X2 on the back of the panel.
+3. Fit the panel in the case front (labels facing out) and close the case.
 
 ![LEDs lit during test](../images/panel/panel_leds_lit.jpg)
 
